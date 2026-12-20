@@ -1,0 +1,24 @@
+name: Infisical OIDC demo
+on: workflow_dispatch
+
+jobs:
+  prove-secret-read:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Fetch one demo secret
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+        with:
+          method: oidc
+          identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+          domain: https://app.infisical.com
+          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
+          env-slug: dev
+          oidc-audience: infisical
+          secret-name: DEMO_API_KEY
+      - name: Verify delivery without printing the secret
+        shell: bash
+        run: |
+          test -n "${DEMO_API_KEY:-}" || exit 1
+          echo "Demo secret reached the job."
