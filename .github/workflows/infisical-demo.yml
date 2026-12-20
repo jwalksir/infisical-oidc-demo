@@ -4,6 +4,7 @@ on: workflow_dispatch
 jobs:
   prove-secret-read:
     runs-on: ubuntu-latest
+    environment: infisical-demo
     permissions:
       id-token: write
     steps:
