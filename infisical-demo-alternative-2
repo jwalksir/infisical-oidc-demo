@@ -1,0 +1,21 @@
+- name: Assume the CI role using GitHub OIDC
+  uses: aws-actions/configure-aws-credentials@v6.3.3
+  with:
+    role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+    aws-region: us-east-1
+
+- name: Fetch one demo secret using AWS IAM Auth
+  uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d
+  with:
+    method: aws-iam
+    identity-id: ${{ vars.INFISICAL_AWS_IDENTITY_ID }}
+    domain: https://app.infisical.com
+    project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
+    env-slug: dev
+    secret-name: DEMO_API_KEY
+
+- name: Verify delivery without printing the value
+  shell: bash
+  run: |
+    test -n "${DEMO_API_KEY:-}" || exit 1
+    echo "Demo secret reached the job."
